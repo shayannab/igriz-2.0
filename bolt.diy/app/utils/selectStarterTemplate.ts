@@ -155,7 +155,7 @@ export async function getTemplates(templateName: string, title?: string) {
    */
   {
     /*
-     *const comminLockFiles = ['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'];
+     *const comminLockFiles = ['package-lock.json', 'yarn.lock', 'bun.lockb'];
      *filteredFiles = filteredFiles.filter((x) => comminLockFiles.includes(x.name) == false);
      */
   }

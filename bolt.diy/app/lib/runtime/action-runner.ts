@@ -386,7 +386,7 @@ export class ActionRunner {
       stage: 'building',
       buildStatus: 'running',
       deployStatus: 'pending',
-      source: 'netlify',
+      source: 'vercel',
     });
 
     const webcontainer = await this.#webcontainer;
@@ -428,7 +428,7 @@ export class ActionRunner {
         stage: 'building',
         buildStatus: 'failed',
         deployStatus: 'pending',
-        source: 'netlify',
+        source: 'vercel',
       });
 
       throw new ActionCommandError('Build Failed', output || 'No Output Available');
@@ -442,7 +442,7 @@ export class ActionRunner {
       stage: 'deploying',
       buildStatus: 'complete',
       deployStatus: 'running',
-      source: 'netlify',
+      source: 'vercel',
     });
 
     // Check for common build directories
@@ -530,7 +530,7 @@ export class ActionRunner {
     details?: {
       url?: string;
       error?: string;
-      source?: 'netlify' | 'vercel' | 'github' | 'gitlab';
+      source?: 'vercel' | 'github';
     },
   ): void {
     if (!this.onDeployAlert) {
@@ -570,7 +570,7 @@ export class ActionRunner {
       stage,
       buildStatus: buildStatus as any,
       deployStatus: deployStatus as any,
-      source: details?.source || 'netlify',
+      source: details?.source || 'vercel',
     });
   }
 

@@ -14,7 +14,7 @@ export class EnhancedStreamingMessageParser extends StreamingMessageParser {
 
   // Optimized command pattern lookup
   private _commandPatternMap = new Map<string, RegExp>([
-    ['npm', /^(npm|yarn|pnpm)\s+(install|run|start|build|dev|test|init|create|add|remove)/],
+    ['npm', /^(npm|yarn|pnpm|bun)\s+(install|run|start|build|dev|test|init|create|add|remove)/],
     ['git', /^(git)\s+(add|commit|push|pull|clone|status|checkout|branch|merge|rebase|init|remote|fetch|log)/],
     ['docker', /^(docker|docker-compose)\s+/],
     ['build', /^(make|cmake|gradle|mvn|cargo|go)\s+/],

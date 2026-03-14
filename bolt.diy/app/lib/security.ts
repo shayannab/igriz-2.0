@@ -14,8 +14,6 @@ const RATE_LIMITS = {
   // GitHub API endpoints
   '/api/github-*': { windowMs: 60 * 1000, maxRequests: 30 }, // 30 requests per minute
 
-  // Netlify API endpoints
-  '/api/netlify-*': { windowMs: 60 * 1000, maxRequests: 20 }, // 20 requests per minute
 };
 
 /**
@@ -98,7 +96,7 @@ export function createSecurityHeaders() {
       "style-src 'self' 'unsafe-inline'", // Allow inline styles
       "img-src 'self' data: https: blob:", // Allow images from same origin, data URLs, and HTTPS
       "font-src 'self' data:", // Allow fonts from same origin and data URLs
-      "connect-src 'self' https://api.github.com https://api.netlify.com", // Allow connections to GitHub and Netlify APIs
+      "connect-src 'self' https://api.github.com https://api.vercel.com", // Allow connections to GitHub and Vercel APIs
       "frame-src 'none'", // Prevent iframe embedding
       "object-src 'none'", // Prevent object embedding
       "base-uri 'self'",
@@ -135,7 +133,6 @@ export function validateApiKeyFormat(apiKey: string, provider: string): boolean 
     groq: 50,
     google: 30,
     github: 30,
-    netlify: 30,
   };
 
   const minLength = minLengths[provider.toLowerCase()] || 20;

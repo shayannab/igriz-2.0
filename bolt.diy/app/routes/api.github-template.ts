@@ -63,7 +63,8 @@ async function fetchRepoContentsCloudflare(repo: string, githubToken?: string) {
     const isLockFile =
       item.path.endsWith('package-lock.json') ||
       item.path.endsWith('yarn.lock') ||
-      item.path.endsWith('pnpm-lock.yaml');
+      item.path.endsWith('pnpm-lock.yaml') ||
+      item.path.endsWith('bun.lockb');
 
     // For non-lock files, limit size to 100KB
     if (!isLockFile && item.size >= 100000) {

@@ -127,9 +127,6 @@ export class ImportExportService {
 
         // Connections
         connections: {
-          // Netlify connection
-          netlify_connection: this._safeGetItem('netlify_connection'),
-
           // GitHub connections
           ...this._getGitHubConnections(allCookies),
         },
@@ -450,15 +447,6 @@ export class ImportExportService {
 
     // Import connections
     if (data.connections) {
-      // Import Netlify connection
-      if (data.connections.netlify_connection) {
-        try {
-          this._safeSetItem('netlify_connection', data.connections.netlify_connection);
-        } catch (err) {
-          console.error('Error importing Netlify connection:', err);
-        }
-      }
-
       // Import GitHub connections
       Object.entries(data.connections).forEach(([key, value]) => {
         if (key.startsWith('github_') && value !== null && value !== undefined) {

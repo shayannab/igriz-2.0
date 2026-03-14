@@ -9,16 +9,14 @@ interface BranchInfo {
   sha: string;
   protected: boolean;
   isDefault: boolean;
-  canPush?: boolean; // GitLab specific
+  canPush?: boolean;
 }
 
 interface BranchSelectorProps {
-  provider: 'github' | 'gitlab';
+  provider: 'github';
   repoOwner: string;
   repoName: string;
-  projectId?: string | number; // GitLab specific
   token: string;
-  gitlabUrl?: string;
   defaultBranch?: string;
   onBranchSelect: (branch: string) => void;
   onClose: () => void;
@@ -30,9 +28,7 @@ export function BranchSelector({
   provider,
   repoOwner,
   repoName,
-  projectId,
   token,
-  gitlabUrl,
   defaultBranch,
   onBranchSelect,
   onClose,
@@ -62,21 +58,6 @@ export function BranchSelector({
             owner: repoOwner,
             repo: repoName,
             token,
-          }),
-        });
-      } else {
-        // GitLab
-        if (!projectId) {
-          throw new Error('Project ID is required for GitLab repositories');
-        }
-
-        response = await fetch('/api/gitlab-branches', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            token,
-            gitlabUrl: gitlabUrl || 'https://gitlab.com',
-            projectId,
           }),
         });
       }

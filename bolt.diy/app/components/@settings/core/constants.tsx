@@ -1,30 +1,10 @@
 import type { TabType } from './types';
 import { User, Settings, Bell, Star, Database, Cloud, Laptop, Github, Wrench, List } from 'lucide-react';
 
-// GitLab icon component
-const GitLabIcon = () => (
-  <svg viewBox="0 0 24 24" className="w-4 h-4">
-    <path
-      fill="currentColor"
-      d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"
-    />
-  </svg>
-);
-
 // Vercel icon component
 const VercelIcon = () => (
   <svg viewBox="0 0 24 24" className="w-4 h-4">
     <path fill="currentColor" d="M12 2L2 19.777h20L12 2z" />
-  </svg>
-);
-
-// Netlify icon component
-const NetlifyIcon = () => (
-  <svg viewBox="0 0 24 24" className="w-4 h-4">
-    <path
-      fill="currentColor"
-      d="M16.934 8.519a1.044 1.044 0 0 1 .303-.23l2.349-1.045a.983.983 0 0 1 .905 0c.264.12.49.328.651.599l.518 1.065c.17.35.17.761 0 1.11l-.518 1.065a1.119 1.119 0 0 1-.651.599l-2.35 1.045a1.013 1.013 0 0 1-.904 0l-2.35-1.045a1.119 1.119 0 0 1-.651-.599L13.718 9.02a1.2 1.2 0 0 1 0-1.11l.518-1.065a1.119 1.119 0 0 1 .651-.599l2.35-1.045a.983.983 0 0 1 .697-.061zm-6.051 5.751a1.044 1.044 0 0 1 .303-.23l2.349-1.045a.983.983 0 0 1 .905 0c.264.12.49.328.651.599l.518 1.065c.17.35.17.761 0 1.11l-.518 1.065a1.119 1.119 0 0 1-.651.599l-2.35 1.045a1.013 1.013 0 0 1-.904 0l-2.35-1.045a1.119 1.119 0 0 1-.651-.599l-.518-1.065a1.2 1.2 0 0 1 0-1.11l.518-1.065a1.119 1.119 0 0 1 .651-.599l2.35-1.045a.983.983 0 0 1 .697-.061z"
-    />
   </svg>
 );
 
@@ -47,8 +27,6 @@ export const TAB_ICONS: Record<TabType, React.ComponentType<{ className?: string
   'cloud-providers': Cloud,
   'local-providers': Laptop,
   github: Github,
-  gitlab: () => <GitLabIcon />,
-  netlify: () => <NetlifyIcon />,
   vercel: () => <VercelIcon />,
   supabase: () => <SupabaseIcon />,
   'event-logs': List,
@@ -64,8 +42,6 @@ export const TAB_LABELS: Record<TabType, string> = {
   'cloud-providers': 'Cloud Providers',
   'local-providers': 'Local Providers',
   github: 'GitHub',
-  gitlab: 'GitLab',
-  netlify: 'Netlify',
   vercel: 'Vercel',
   supabase: 'Supabase',
   'event-logs': 'Event Logs',
@@ -81,8 +57,6 @@ export const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'cloud-providers': 'Configure cloud AI providers and models',
   'local-providers': 'Configure local AI providers and models',
   github: 'Connect and manage GitHub integration',
-  gitlab: 'Connect and manage GitLab integration',
-  netlify: 'Configure Netlify deployment settings',
   vercel: 'Manage Vercel projects and deployments',
   supabase: 'Setup Supabase database connection',
   'event-logs': 'View system events and logs',
@@ -96,10 +70,8 @@ export const DEFAULT_TAB_CONFIG = [
   { id: 'cloud-providers', visible: true, window: 'user' as const, order: 2 },
   { id: 'local-providers', visible: true, window: 'user' as const, order: 3 },
   { id: 'github', visible: true, window: 'user' as const, order: 4 },
-  { id: 'gitlab', visible: true, window: 'user' as const, order: 5 },
-  { id: 'netlify', visible: true, window: 'user' as const, order: 6 },
-  { id: 'vercel', visible: true, window: 'user' as const, order: 7 },
-  { id: 'supabase', visible: true, window: 'user' as const, order: 8 },
+  { id: 'vercel', visible: true, window: 'user' as const, order: 5 },
+  { id: 'supabase', visible: true, window: 'user' as const, order: 6 },
   { id: 'notifications', visible: true, window: 'user' as const, order: 9 },
   { id: 'event-logs', visible: true, window: 'user' as const, order: 10 },
   { id: 'mcp', visible: true, window: 'user' as const, order: 11 },
