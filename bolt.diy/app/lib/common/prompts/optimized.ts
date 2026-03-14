@@ -356,6 +356,7 @@ Examples:
         <boltAction type="file" filePath="src/main.jsx">...</boltAction>
         <boltAction type="file" filePath="src/index.css">...</boltAction>
         <boltAction type="file" filePath="src/App.jsx">...</boltAction>
+        <boltAction type="shell">npm install</boltAction>
         <boltAction type="start">npm run dev</boltAction>
       </boltArtifact>
 

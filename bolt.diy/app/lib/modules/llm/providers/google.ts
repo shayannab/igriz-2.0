@@ -15,8 +15,25 @@ export default class GoogleProvider extends BaseProvider {
   staticModels: ModelInfo[] = [
     /*
      * Essential fallback models - only the most reliable/stable ones
+     * Gemini 2.5 Pro/Flash: 1M context in current Google AI Studio model line
      * Gemini 1.5 Pro: 2M context, 8K output limit (verified from API docs)
      */
+    {
+      name: 'gemini-2.5-pro',
+      label: 'Gemini 2.5 Pro',
+      provider: 'Google',
+      maxTokenAllowed: 1000000,
+      maxCompletionTokens: 8192,
+    },
+
+    {
+      name: 'gemini-2.5-flash',
+      label: 'Gemini 2.5 Flash',
+      provider: 'Google',
+      maxTokenAllowed: 1000000,
+      maxCompletionTokens: 8192,
+    },
+
     {
       name: 'gemini-1.5-pro',
       label: 'Gemini 1.5 Pro',
@@ -85,6 +102,10 @@ export default class GoogleProvider extends BaseProvider {
       if (m.inputTokenLimit && m.outputTokenLimit) {
         // Use the input limit as the primary context window (typically larger)
         contextWindow = m.inputTokenLimit;
+      } else if (modelName.includes('gemini-2.5-pro')) {
+        contextWindow = 1000000; // Gemini 2.5 Pro fallback
+      } else if (modelName.includes('gemini-2.5-flash')) {
+        contextWindow = 1000000; // Gemini 2.5 Flash fallback
       } else if (modelName.includes('gemini-1.5-pro')) {
         contextWindow = 2000000; // Gemini 1.5 Pro has 2M context
       } else if (modelName.includes('gemini-1.5-flash')) {

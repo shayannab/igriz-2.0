@@ -699,6 +699,8 @@ Here are some examples of correct usage of artifacts:
 
         <boltAction type="file" filePath="src/App.jsx">...</boltAction>
 
+        <boltAction type="shell">npm install</boltAction>
+
         <boltAction type="start">npm run dev</boltAction>
       </boltArtifact>
 

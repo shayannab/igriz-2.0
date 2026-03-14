@@ -13,6 +13,56 @@ interface FileContent {
   path: string;
 }
 
+function detectPackageManager(files: FileContent[], packageManagerField?: string): 'bun' | 'pnpm' | 'yarn' | 'npm' {
+  const declaredManager = packageManagerField?.split('@')[0];
+
+  if (declaredManager === 'bun' || declaredManager === 'pnpm' || declaredManager === 'yarn' || declaredManager === 'npm') {
+    return declaredManager;
+  }
+
+  if (files.some((file) => file.path.endsWith('bun.lock') || file.path.endsWith('bun.lockb'))) {
+    return 'bun';
+  }
+
+  if (files.some((file) => file.path.endsWith('pnpm-lock.yaml'))) {
+    return 'pnpm';
+  }
+
+  if (files.some((file) => file.path.endsWith('yarn.lock'))) {
+    return 'yarn';
+  }
+
+  return 'npm';
+}
+
+function getInstallCommand(packageManager: 'bun' | 'pnpm' | 'yarn' | 'npm'): string {
+  switch (packageManager) {
+    case 'bun':
+      return 'bun install';
+    case 'pnpm':
+      return 'pnpm install --frozen-lockfile=false';
+    case 'yarn':
+      return 'yarn install --non-interactive';
+    case 'npm':
+    default:
+      return 'npm install';
+  }
+}
+
+function getRunCommand(packageManager: 'bun' | 'pnpm' | 'yarn' | 'npm', scriptName: string): string {
+  switch (packageManager) {
+    case 'bun':
+      return `bun run ${scriptName}`;
+    case 'pnpm':
+      return `pnpm run ${scriptName}`;
+    case 'yarn':
+      return `yarn ${scriptName}`;
+    case 'npm':
+    default:
+      return `npm run ${scriptName}`;
+  }
+}
+
 // Helper function to make any command non-interactive
 function makeNonInteractive(command: string): string {
   // Set environment variables for non-interactive mode
@@ -54,6 +104,7 @@ export async function detectProjectCommands(files: FileContent[]): Promise<Proje
       const packageJson = JSON.parse(packageJsonFile.content);
       const scripts = packageJson?.scripts || {};
       const dependencies = { ...packageJson.dependencies, ...packageJson.devDependencies };
+      const packageManager = detectPackageManager(files, packageJson?.packageManager);
 
       // Check if this is a shadcn project
       const isShadcnProject =
@@ -66,7 +117,7 @@ export async function detectProjectCommands(files: FileContent[]): Promise<Proje
       const availableCommand = preferredCommands.find((cmd) => scripts[cmd]);
 
       // Build setup command with non-interactive handling
-      let baseSetupCommand = 'npx update-browserslist-db@latest && npm install';
+      let baseSetupCommand = `npx update-browserslist-db@latest && ${getInstallCommand(packageManager)}`;
 
       // Add shadcn init if it's a shadcn project
       if (isShadcnProject) {
@@ -79,8 +130,8 @@ export async function detectProjectCommands(files: FileContent[]): Promise<Proje
         return {
           type: 'Node.js',
           setupCommand,
-          startCommand: `npm run ${availableCommand}`,
-          followupMessage: `Found "${availableCommand}" script in package.json. Running "npm run ${availableCommand}" after installation.`,
+          startCommand: getRunCommand(packageManager, availableCommand),
+          followupMessage: `Found "${availableCommand}" script in package.json. Running "${getRunCommand(packageManager, availableCommand)}" after installation.`,
         };
       }
 

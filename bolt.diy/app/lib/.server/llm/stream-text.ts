@@ -128,7 +128,7 @@ export async function streamText(props: {
       // Check if it's a Google provider and the model name looks like it might be incorrect
       if (provider.name === 'Google' && currentModel.includes('2.5')) {
         throw new Error(
-          `Model "${currentModel}" not found. Gemini 2.5 Pro doesn't exist. Available Gemini models include: gemini-1.5-pro, gemini-2.0-flash, gemini-1.5-flash. Please select a valid model.`,
+          `Model "${currentModel}" not found. Available Gemini models include: gemini-2.5-pro, gemini-2.5-flash, gemini-1.5-pro, gemini-2.0-flash, gemini-1.5-flash. Please select a valid model.`,
         );
       }
 

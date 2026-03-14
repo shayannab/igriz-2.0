@@ -295,10 +295,33 @@ export class ActionRunner {
       unreachable('Shell terminal not found');
     }
 
-    const resp = await shell.executeCommand(this.runnerId.get(), action.content, () => {
+    let resp = await shell.executeCommand(this.runnerId.get(), action.content, () => {
       logger.debug(`[${action.type}]:Aborting Action\n\n`, action);
       action.abort();
     });
+
+    if (resp?.exitCode != 0 && (await this.#shouldInstallDependenciesBeforeRetry(action.content, resp?.output))) {
+      const installCommand = await this.#getDependencyInstallCommand();
+
+      if (installCommand) {
+        logger.debug(`Start failed due to missing dependencies. Running install command: ${installCommand}`);
+
+        const installResp = await shell.executeCommand(this.runnerId.get(), installCommand, () => {
+          logger.debug(`[shell]:Aborting dependency install before retry\n\n`, action);
+          action.abort();
+        });
+
+        if (installResp?.exitCode != 0) {
+          throw new ActionCommandError('Failed To Install Dependencies', installResp?.output || 'No Output Available');
+        }
+
+        resp = await shell.executeCommand(this.runnerId.get(), action.content, () => {
+          logger.debug(`[${action.type}]:Aborting Action Retry\n\n`, action);
+          action.abort();
+        });
+      }
+    }
+
     logger.debug(`${action.type} Shell Response: [exit code:${resp?.exitCode}]`);
 
     if (resp?.exitCode != 0) {
@@ -667,6 +690,88 @@ export class ActionRunner {
     }
 
     return { shouldModify: false };
+  }
+
+  async #shouldInstallDependenciesBeforeRetry(command: string, output?: string): Promise<boolean> {
+    const trimmedCommand = command.trim();
+    const packageManagerCommand = /^(npm|pnpm|yarn|bun)\s+(run\s+)?(dev|start|preview|serve)/;
+
+    if (!packageManagerCommand.test(trimmedCommand)) {
+      return false;
+    }
+
+    const missingDependencyPatterns = [
+      /command not found/i,
+      /Cannot find module/i,
+      /MODULE_NOT_FOUND/i,
+      /sh: .* not found/i,
+      /jsh: command not found/i,
+    ];
+
+    const hasMissingDependencySignal = missingDependencyPatterns.some((pattern) => pattern.test(output || ''));
+
+    if (!hasMissingDependencySignal) {
+      return false;
+    }
+
+    try {
+      const webcontainer = await this.#webcontainer;
+      await webcontainer.fs.readFile('package.json', 'utf-8');
+
+      try {
+        await webcontainer.fs.readdir('node_modules');
+        return false;
+      } catch {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  async #getDependencyInstallCommand(): Promise<string | undefined> {
+    try {
+      const webcontainer = await this.#webcontainer;
+      const packageJsonRaw = await webcontainer.fs.readFile('package.json', 'utf-8');
+      const packageJson = JSON.parse(packageJsonRaw);
+      const declaredPackageManager = packageJson?.packageManager?.split('@')[0];
+
+      if (declaredPackageManager === 'bun') {
+        return 'bun install';
+      }
+
+      if (declaredPackageManager === 'pnpm') {
+        return 'pnpm install --frozen-lockfile=false';
+      }
+
+      if (declaredPackageManager === 'yarn') {
+        return 'yarn install --non-interactive';
+      }
+
+      try {
+        await webcontainer.fs.readFile('bun.lock', 'utf-8');
+        return 'bun install';
+      } catch {}
+
+      try {
+        await webcontainer.fs.readFile('bun.lockb', 'binary');
+        return 'bun install';
+      } catch {}
+
+      try {
+        await webcontainer.fs.readFile('pnpm-lock.yaml', 'utf-8');
+        return 'pnpm install --frozen-lockfile=false';
+      } catch {}
+
+      try {
+        await webcontainer.fs.readFile('yarn.lock', 'utf-8');
+        return 'yarn install --non-interactive';
+      } catch {}
+
+      return 'npm install';
+    } catch {
+      return undefined;
+    }
   }
 
   #createEnhancedShellError(
